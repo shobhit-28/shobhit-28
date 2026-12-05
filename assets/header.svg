@@ -25,7 +25,7 @@
     .pun   { fill: #a9b1d6; }
     .line  { opacity: 0; animation: show .35s ease-out forwards; }
     @keyframes show { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
-    .cursor { animation: blink 1s step-end infinite; animation-delay: 2.6s; opacity: 0; }
+    .cursor { animation: blink 1s step-end infinite; animation-delay: 2.3s; opacity: 0; }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
     .glow { animation: pulse 4s ease-in-out infinite; }
@@ -84,8 +84,8 @@
   </g>
 
   <!-- right: code editor -->
-  <g transform="translate(468, 42)">
-    <rect width="392" height="236" rx="10" fill="#16161e" stroke="#2a2e42"/>
+  <g transform="translate(468, 53)">
+    <rect width="392" height="214" rx="10" fill="#16161e" stroke="#2a2e42"/>
     <path d="M0 10 a10 10 0 0 1 10 -10 h372 a10 10 0 0 1 10 10 v24 h-392 z" fill="#1f2335"/>
     <circle cx="18" cy="17" r="5" fill="#f7768e"/>
     <circle cx="36" cy="17" r="5" fill="#e0af68"/>
@@ -99,9 +99,8 @@
       <g transform="translate(0,42)"><g class="line" style="animation-delay:.8s"><text x="16" class="ln">3</text><text x="58"><tspan class="prop">stack</tspan><tspan class="pun">: [</tspan><tspan class="str">"React"</tspan><tspan class="pun">, </tspan><tspan class="str">"Angular"</tspan><tspan class="pun">,</tspan></text></g></g>
       <g transform="translate(0,63)"><g class="line" style="animation-delay:1.1s"><text x="16" class="ln">4</text><text x="136"><tspan class="str">"TypeScript"</tspan><tspan class="pun">, </tspan><tspan class="str">"Node.js"</tspan><tspan class="pun">],</tspan></text></g></g>
       <g transform="translate(0,84)"><g class="line" style="animation-delay:1.4s"><text x="16" class="ln">5</text><text x="58"><tspan class="prop">loves</tspan><tspan class="pun">: </tspan><tspan class="str">"design systems"</tspan><tspan class="pun">,</tspan></text></g></g>
-      <g transform="translate(0,105)"><g class="line" style="animation-delay:1.7s"><text x="16" class="ln">6</text><text x="58"><tspan class="prop">learning</tspan><tspan class="pun">: [</tspan><tspan class="str">"FastAPI"</tspan><tspan class="pun">, </tspan><tspan class="str">"WebRTC"</tspan><tspan class="pun">],</tspan></text></g></g>
-      <g transform="translate(0,126)"><g class="line" style="animation-delay:2s"><text x="16" class="ln">7</text><text x="58"><tspan class="prop">based</tspan><tspan class="pun">: </tspan><tspan class="str">"Bengaluru, IN"</tspan><tspan class="pun">,</tspan></text></g></g>
-      <g transform="translate(0,147)"><g class="line" style="animation-delay:2.3s"><text x="16" class="ln">8</text><text x="42" class="pun">};</text><rect class="cursor" x="62" y="-12" width="8" height="15" fill="#ED2B2A"/></g></g>
+      <g transform="translate(0,105)"><g class="line" style="animation-delay:1.7s"><text x="16" class="ln">6</text><text x="58"><tspan class="prop">based</tspan><tspan class="pun">: </tspan><tspan class="str">"Bengaluru, IN"</tspan><tspan class="pun">,</tspan></text></g></g>
+      <g transform="translate(0,126)"><g class="line" style="animation-delay:2s"><text x="16" class="ln">7</text><text x="42" class="pun">};</text><rect class="cursor" x="62" y="-12" width="8" height="15" fill="#ED2B2A"/></g></g>
     </g>
   </g>
 </svg>
