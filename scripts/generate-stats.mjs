@@ -40,10 +40,10 @@ const EXCLUDE_LANGS = new Set(
 const HEADER = {
   hello: "// hi there, I'm",
   name: 'Shobhit Raj',
-  roles: ['SDE-II @ APIwiz', 'Frontend Engineer', 'React · Angular · TypeScript', 'Design systems & UI architecture'],
+  roles: ['SDE-II @ APIwiz', 'Full-stack Engineer', 'React · Angular · TypeScript', 'Design systems & UI architecture'],
   chips: [
     { text: 'Bengaluru, India', dot: 'title' },
-    { text: 'Frontend · Full-stack', dot: 'accent3' },
+    { text: 'React · Node.js', dot: 'accent3' },
   ],
   fileName: 'shobhit.ts',
   // Each line is a list of [tokenType, text]; indent is in characters.
@@ -63,7 +63,7 @@ const HEADER = {
 
 const ABOUT = {
   timeline: [
-    { role: 'SDE-II', org: 'APIwiz', period: 'Jun 2026 — Present', desc: 'Building product UI in React', current: true },
+    { role: 'SDE-II', org: 'APIwiz', period: 'Jun 2026 — Present', desc: 'Full-stack engineering across the product, React on the frontend', current: true },
     {
       role: 'SDE-1',
       org: 'Jio Platforms',
