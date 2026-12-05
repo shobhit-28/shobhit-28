@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="694" viewBox="0 0 480 694" role="img" aria-label="About Shobhit Raj: SDE-II at APIwiz (Jun 2026 — Present); SDE-1 at Jio Platforms (Dec 2023 — Jun 2026); B.Tech, CSE at SRIT Jabalpur (2023)">
+  <style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
+    .label  { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; fill: #565f89; }
+    .role   { font-size: 21px; font-weight: 700; fill: #c0caf5; }
+    .org    { font-size: 21px; font-weight: 600; fill: #ED2B2A; }
+    .period { font-size: 14px; fill: #565f89; font-family: 'JetBrains Mono', 'Fira Code', Consolas, Menlo, 'Courier New', monospace; }
+    .desc   { font-size: 16px; fill: #a9b1d6; }
+    .chip   { font-size: 15px; font-weight: 600; fill: #a9b1d6; }
+    .item   { font-size: 17px; fill: #a9b1d6; }
+    .fade { opacity: 0; animation: fadeIn .6s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-out infinite; }
+    @keyframes pulse { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+    @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; } .pulse { animation: none; opacity: 0; } }
+  </style>
+  <rect x="0.5" y="0.5" width="479" height="693" rx="12" fill="#1a1b27" stroke="#2a2e42"/>
+  <line x1="40" y1="86.65" x2="40" y2="311.65" stroke="#2a2e42" stroke-width="2"/>
+  <text x="32" y="50" class="label">EXPERIENCE</text>
+  <g class="fade" style="animation-delay:100ms"><circle class="pulse" cx="40" cy="86.65" r="6" fill="#ED2B2A"/><circle cx="40" cy="86.65" r="6" fill="#ED2B2A" stroke="#ED2B2A" stroke-width="2"/><text x="64" y="94"><tspan class="role">SDE-II</tspan><tspan class="org" dx="8">@ APIwiz</tspan></text><text x="64" y="118" class="period">Jun 2026 — Present</text><text x="64" y="143" class="desc">Building product UI in React</text></g>
+  <g class="fade" style="animation-delay:250ms"><circle cx="40" cy="186.65" r="6" fill="#1a1b27" stroke="#565f89" stroke-width="2"/><text x="64" y="194"><tspan class="role">SDE-1</tspan><tspan class="org" dx="8">@ Jio Platforms</tspan></text><text x="64" y="218" class="period">Dec 2023 — Jun 2026</text><text x="64" y="243" class="desc">Enterprise no-code testing &amp; automation</text><text x="64" y="268" class="desc">platform used by 10,000+ internal users</text></g>
+  <g class="fade" style="animation-delay:400ms"><circle cx="40" cy="311.65" r="6" fill="#1a1b27" stroke="#565f89" stroke-width="2"/><text x="64" y="319"><tspan class="role">B.Tech, CSE</tspan><tspan class="org" dx="8">@ SRIT Jabalpur</tspan></text><text x="64" y="343" class="period">2023</text><text x="64" y="368" class="desc">Computer Science &amp; Engineering</text></g>
+  <line x1="32" y1="390" x2="448" y2="390" stroke="#2a2e42"/>
+  <text x="32" y="420" class="label">DAILY STACK</text>
+  <g class="fade" style="animation-delay:400ms">
+      <rect x="32" y="436" width="203" height="38" rx="8" fill="#24283b" stroke="#2f3549"/>
+      <circle cx="50" cy="455" r="5" fill="#3178c6"/>
+      <text x="64" y="460.25" class="chip">TypeScript</text>
+    </g>
+  <g class="fade" style="animation-delay:480ms">
+      <rect x="245" y="436" width="203" height="38" rx="8" fill="#24283b" stroke="#2f3549"/>
+      <circle cx="263" cy="455" r="5" fill="#61dafb"/>
+      <text x="277" y="460.25" class="chip">React</text>
+    </g>
+  <g class="fade" style="animation-delay:560ms">
+      <rect x="32" y="484" width="203" height="38" rx="8" fill="#24283b" stroke="#2f3549"/>
+      <circle cx="50" cy="503" r="5" fill="#dd0031"/>
+      <text x="64" y="508.25" class="chip">Angular</text>
+    </g>
+  <g class="fade" style="animation-delay:640ms">
+      <rect x="245" y="484" width="203" height="38" rx="8" fill="#24283b" stroke="#2f3549"/>
+      <circle cx="263" cy="503" r="5" fill="#5fa04e"/>
+      <text x="277" y="508.25" class="chip">Node.js</text>
+    </g>
+  <text x="32" y="566" class="label">INTO</text>
+  <g class="fade" style="animation-delay:700ms">
+      <text x="32" y="598" class="item"><tspan fill="#ED2B2A" font-weight="700">→</tspan><tspan dx="8">Design systems</tspan></text>
+    </g>
+  <g class="fade" style="animation-delay:780ms">
+      <text x="32" y="630" class="item"><tspan fill="#ED2B2A" font-weight="700">→</tspan><tspan dx="8">Reusable component libraries</tspan></text>
+    </g>
+  <g class="fade" style="animation-delay:860ms">
+      <text x="32" y="662" class="item"><tspan fill="#ED2B2A" font-weight="700">→</tspan><tspan dx="8">Clean frontend architecture</tspan></text>
+    </g>
+</svg>
