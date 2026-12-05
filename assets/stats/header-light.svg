@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320" role="img" aria-label="Shobhit Raj — SDE-II @ APIwiz, Frontend Engineer, React · Angular · TypeScript, Design systems &amp; UI architecture">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320" role="img" aria-label="Shobhit Raj — SDE-II @ APIwiz, Full-stack Engineer, React · Angular · TypeScript, Design systems &amp; UI architecture">
   <style>
     .sans { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
     .mono { font-family: 'JetBrains Mono', 'Fira Code', Consolas, Menlo, 'Courier New', monospace; }
@@ -63,7 +63,7 @@
     <text x="46" y="140" class="sans name">Shobhit Raj</text>
     <g transform="translate(48, 182)">
       <text class="mono role" style="animation-delay:0s">SDE-II @ APIwiz</text>
-      <text class="mono role" style="animation-delay:3s">Frontend Engineer</text>
+      <text class="mono role" style="animation-delay:3s">Full-stack Engineer</text>
       <text class="mono role" style="animation-delay:6s">React · Angular · TypeScript</text>
       <text class="mono role" style="animation-delay:9s">Design systems &amp; UI architecture</text>
     </g>
@@ -74,9 +74,9 @@
         <text x="30" y="20" class="sans chip-text">Bengaluru, India</text>
       </g>
       <g transform="translate(169, 0)">
-        <rect width="195" height="30" rx="15" fill="#f6f8fa" stroke="#d0d7de"/>
+        <rect width="152" height="30" rx="15" fill="#f6f8fa" stroke="#d0d7de"/>
         <circle cx="18" cy="15" r="4" fill="#1a7f37"/>
-        <text x="30" y="20" class="sans chip-text">Frontend · Full-stack</text>
+        <text x="30" y="20" class="sans chip-text">React · Node.js</text>
       </g>
     </g>
   </g>

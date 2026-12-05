@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="308" viewBox="0 0 900 308" role="img" aria-label="About Shobhit Raj: SDE-II at APIwiz (Jun 2026 — Present); SDE-1 at Jio Platforms (Dec 2023 — Jun 2026); B.Tech, CSE at SRIT Jabalpur (2023)">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" aria-label="About Shobhit Raj: SDE-II at APIwiz (Jun 2026 — Present); SDE-1 at Jio Platforms (Dec 2023 — Jun 2026); B.Tech, CSE at SRIT Jabalpur (2023)">
   <style>
     text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
     .label  { font-size: 11px; font-weight: 700; letter-spacing: 1.6px; fill: #656d76; }
@@ -14,13 +14,13 @@
     @keyframes pulse { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
     @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; } .pulse { animation: none; opacity: 0; } }
   </style>
-  <rect x="0.5" y="0.5" width="899" height="307" rx="12" fill="#ffffff" stroke="#d0d7de"/>
-  <line x1="48" y1="90.4" x2="48" y2="240.4" stroke="#d0d7de" stroke-width="2"/>
+  <rect x="0.5" y="0.5" width="899" height="329" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <line x1="48" y1="90.4" x2="48" y2="262.4" stroke="#d0d7de" stroke-width="2"/>
   <text x="40" y="58" class="label">EXPERIENCE</text>
-  <g class="fade" style="animation-delay:100ms"><circle class="pulse" cx="48" cy="90.4" r="6" fill="#cf222e"/><circle cx="48" cy="90.4" r="6" fill="#cf222e" stroke="#cf222e" stroke-width="2"/><text x="72" y="96"><tspan class="role">SDE-II</tspan><tspan class="org" dx="8">@ APIwiz</tspan></text><text x="470" y="96" text-anchor="end" class="period">Jun 2026 — Present</text><text x="72" y="118" class="desc">Building product UI in React</text></g>
-  <g class="fade" style="animation-delay:250ms"><circle cx="48" cy="154.4" r="6" fill="#ffffff" stroke="#656d76" stroke-width="2"/><text x="72" y="160"><tspan class="role">SDE-1</tspan><tspan class="org" dx="8">@ Jio Platforms</tspan></text><text x="470" y="160" text-anchor="end" class="period">Dec 2023 — Jun 2026</text><text x="72" y="182" class="desc">Enterprise no-code testing &amp; automation platform used by</text><text x="72" y="204" class="desc">10,000+ internal users</text></g>
-  <g class="fade" style="animation-delay:400ms"><circle cx="48" cy="240.4" r="6" fill="#ffffff" stroke="#656d76" stroke-width="2"/><text x="72" y="246"><tspan class="role">B.Tech, CSE</tspan><tspan class="org" dx="8">@ SRIT Jabalpur</tspan></text><text x="470" y="246" text-anchor="end" class="period">2023</text><text x="72" y="268" class="desc">Computer Science &amp; Engineering</text></g>
-  <line x1="505" y1="40" x2="505" y2="268" stroke="#d0d7de"/>
+  <g class="fade" style="animation-delay:100ms"><circle class="pulse" cx="48" cy="90.4" r="6" fill="#cf222e"/><circle cx="48" cy="90.4" r="6" fill="#cf222e" stroke="#cf222e" stroke-width="2"/><text x="72" y="96"><tspan class="role">SDE-II</tspan><tspan class="org" dx="8">@ APIwiz</tspan></text><text x="470" y="96" text-anchor="end" class="period">Jun 2026 — Present</text><text x="72" y="118" class="desc">Full-stack engineering across the product, React on the</text><text x="72" y="140" class="desc">frontend</text></g>
+  <g class="fade" style="animation-delay:250ms"><circle cx="48" cy="176.4" r="6" fill="#ffffff" stroke="#656d76" stroke-width="2"/><text x="72" y="182"><tspan class="role">SDE-1</tspan><tspan class="org" dx="8">@ Jio Platforms</tspan></text><text x="470" y="182" text-anchor="end" class="period">Dec 2023 — Jun 2026</text><text x="72" y="204" class="desc">Enterprise no-code testing &amp; automation platform used by</text><text x="72" y="226" class="desc">10,000+ internal users</text></g>
+  <g class="fade" style="animation-delay:400ms"><circle cx="48" cy="262.4" r="6" fill="#ffffff" stroke="#656d76" stroke-width="2"/><text x="72" y="268"><tspan class="role">B.Tech, CSE</tspan><tspan class="org" dx="8">@ SRIT Jabalpur</tspan></text><text x="470" y="268" text-anchor="end" class="period">2023</text><text x="72" y="290" class="desc">Computer Science &amp; Engineering</text></g>
+  <line x1="505" y1="40" x2="505" y2="290" stroke="#d0d7de"/>
   <text x="540" y="58" class="label">DAILY STACK</text>
   <g class="fade" style="animation-delay:400ms">
       <rect x="540" y="74" width="155" height="32" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
