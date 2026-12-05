@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="495" height="210" viewBox="0 0 495 210" role="img" aria-label="Shobhit&#39;s GitHub Stats">
+  <style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
+    .title { font-size: 18px; font-weight: 600; fill: #cf222e; }
+    .label { font-size: 14px; fill: #1f2328; }
+    .value { font-size: 14px; font-weight: 700; fill: #1f2328; }
+    .muted { font-size: 12px; fill: #656d76; }
+    .fade { opacity: 0; animation: fadeIn .6s ease-out forwards; }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; } }
+    
+  </style>
+  <rect x="0.5" y="0.5" width="494" height="209" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="25" y="35" class="title">Shobhit&#39;s GitHub Stats</text>
+  
+    <g class="fade" style="animation-delay:150ms" transform="translate(25, 62)">
+      <circle cx="5" cy="-5" r="4" fill="#0969da"/>
+      <text x="18" y="0" class="label">Total Stars Earned:</text>
+      <text x="200" y="0" class="value">3</text>
+    </g>
+    <g class="fade" style="animation-delay:250ms" transform="translate(25, 86)">
+      <circle cx="5" cy="-5" r="4" fill="#8250df"/>
+      <text x="18" y="0" class="label">Commits (all time):</text>
+      <text x="200" y="0" class="value">732</text>
+    </g>
+    <g class="fade" style="animation-delay:350ms" transform="translate(25, 110)">
+      <circle cx="5" cy="-5" r="4" fill="#1a7f37"/>
+      <text x="18" y="0" class="label">Pull Requests:</text>
+      <text x="200" y="0" class="value">7</text>
+    </g>
+    <g class="fade" style="animation-delay:450ms" transform="translate(25, 134)">
+      <circle cx="5" cy="-5" r="4" fill="#0969da"/>
+      <text x="18" y="0" class="label">Issues:</text>
+      <text x="200" y="0" class="value">0</text>
+    </g>
+    <g class="fade" style="animation-delay:550ms" transform="translate(25, 158)">
+      <circle cx="5" cy="-5" r="4" fill="#8250df"/>
+      <text x="18" y="0" class="label">Contributed to:</text>
+      <text x="200" y="0" class="value">0</text>
+    </g>
+    <g class="fade" style="animation-delay:650ms" transform="translate(25, 182)">
+      <circle cx="5" cy="-5" r="4" fill="#1a7f37"/>
+      <text x="18" y="0" class="label">Followers:</text>
+      <text x="200" y="0" class="value">10</text>
+    </g>
+    <g transform="translate(400, 112)">
+      <circle r="54" fill="none" stroke="#eaeef2" stroke-width="8"/>
+      <circle r="54" fill="none" stroke="#cf222e" stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="339.29200658769764" stroke-dashoffset="339.29200658769764" transform="rotate(-90)">
+        <animate attributeName="stroke-dashoffset" from="339.29200658769764" to="0" dur="1s" fill="freeze"/>
+      </circle>
+      <text y="4" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#1f2328">801</text>
+      <text y="22" text-anchor="middle" class="muted" style="font-size:11px">contributions</text>
+    </g>
+</svg>

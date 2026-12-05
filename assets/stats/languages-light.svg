@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="210" viewBox="0 0 350 210" role="img" aria-label="Most Used Languages">
+  <style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
+    .title { font-size: 18px; font-weight: 600; fill: #cf222e; }
+    .label { font-size: 14px; fill: #1f2328; }
+    .value { font-size: 14px; font-weight: 700; fill: #1f2328; }
+    .muted { font-size: 12px; fill: #656d76; }
+    .fade { opacity: 0; animation: fadeIn .6s ease-out forwards; }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; } }
+    
+  </style>
+  <rect x="0.5" y="0.5" width="349" height="209" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="25" y="35" class="title">Most Used Languages</text>
+  <clipPath id="bar"><rect x="25" y="52" width="300" height="10" rx="5"/></clipPath>
+       <g clip-path="url(#bar)"><rect x="25.00" y="52" width="182.36" height="10" fill="#f1e05a"/><rect x="207.36" y="52" width="44.65" height="10" fill="#3178c6"/><rect x="252.01" y="52" width="38.67" height="10" fill="#663399"/><rect x="290.68" y="52" width="29.16" height="10" fill="#e34c26"/><rect x="319.84" y="52" width="4.00" height="10" fill="#3572A5"/><rect x="323.83" y="52" width="2.00" height="10" fill="#c6538c"/><rect x="325.83" y="52" width="2.00" height="10" fill="#89e051"/><rect x="327.83" y="52" width="2.00" height="10" fill="#7e7eff"/></g>
+    <g class="fade" style="animation-delay:150ms" transform="translate(25, 92)">
+      <circle cx="5" cy="-4" r="5" fill="#f1e05a"/>
+      <text x="16" y="0" class="label" style="font-size:13px">JavaScript</text>
+      <text x="140" y="0" text-anchor="end" class="muted">60.8%</text>
+    </g>
+    <g class="fade" style="animation-delay:230ms" transform="translate(180, 92)">
+      <circle cx="5" cy="-4" r="5" fill="#3178c6"/>
+      <text x="16" y="0" class="label" style="font-size:13px">TypeScript</text>
+      <text x="140" y="0" text-anchor="end" class="muted">14.9%</text>
+    </g>
+    <g class="fade" style="animation-delay:310ms" transform="translate(25, 118)">
+      <circle cx="5" cy="-4" r="5" fill="#663399"/>
+      <text x="16" y="0" class="label" style="font-size:13px">CSS</text>
+      <text x="140" y="0" text-anchor="end" class="muted">12.9%</text>
+    </g>
+    <g class="fade" style="animation-delay:390ms" transform="translate(180, 118)">
+      <circle cx="5" cy="-4" r="5" fill="#e34c26"/>
+      <text x="16" y="0" class="label" style="font-size:13px">HTML</text>
+      <text x="140" y="0" text-anchor="end" class="muted">9.7%</text>
+    </g>
+    <g class="fade" style="animation-delay:470ms" transform="translate(25, 144)">
+      <circle cx="5" cy="-4" r="5" fill="#3572A5"/>
+      <text x="16" y="0" class="label" style="font-size:13px">Python</text>
+      <text x="140" y="0" text-anchor="end" class="muted">1.3%</text>
+    </g>
+    <g class="fade" style="animation-delay:550ms" transform="translate(180, 144)">
+      <circle cx="5" cy="-4" r="5" fill="#c6538c"/>
+      <text x="16" y="0" class="label" style="font-size:13px">SCSS</text>
+      <text x="140" y="0" text-anchor="end" class="muted">0.2%</text>
+    </g>
+    <g class="fade" style="animation-delay:630ms" transform="translate(25, 170)">
+      <circle cx="5" cy="-4" r="5" fill="#89e051"/>
+      <text x="16" y="0" class="label" style="font-size:13px">Shell</text>
+      <text x="140" y="0" text-anchor="end" class="muted">0.2%</text>
+    </g>
+    <g class="fade" style="animation-delay:710ms" transform="translate(180, 170)">
+      <circle cx="5" cy="-4" r="5" fill="#7e7eff"/>
+      <text x="16" y="0" class="label" style="font-size:13px">Nix</text>
+      <text x="140" y="0" text-anchor="end" class="muted">0.0%</text>
+    </g>
+</svg>

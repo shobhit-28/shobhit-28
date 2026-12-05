@@ -8,6 +8,7 @@
     .fade { opacity: 0; animation: fadeIn .6s ease-out forwards; }
     @keyframes fadeIn { to { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; } }
+    
   </style>
   <rect x="0.5" y="0.5" width="349" height="209" rx="10" fill="#1a1b27" stroke="#2a2e42"/>
   <text x="25" y="35" class="title">Most Used Languages</text>
