@@ -1,5 +1,5 @@
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stats/header-dark.svg" /><img width="100%" src="./assets/stats/header-light.svg" alt="Shobhit Raj — SDE-II at APIwiz, frontend engineer" /></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stats/header-dark.svg" /><img width="100%" src="./assets/stats/header-light.svg" alt="Shobhit Raj — SDE-II at APIwiz, full-stack engineer" /></picture>
 </p>
 
 <p align="center">
@@ -12,11 +12,14 @@
 
 ### 👨‍💻 About Me
 
-- **Now** — SDE-II at [APIwiz](https://www.apiwiz.io/) (Jun 2026 – present), building product UI in **React**
-- **Before** — SDE-1 at **Jio Platforms Limited** (Dec 2023 – Jun 2026), on an enterprise no-code testing & automation platform used by 10,000+ internal users
-- **Daily stack** — TypeScript, React, Angular, Node.js
-- **Into** — design systems, reusable component libraries and clean frontend architecture
-- **Education** — B.Tech in Computer Science & Engineering, SRIT Jabalpur (2023)
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/stats/about-phone-dark.svg" />
+    <source media="(max-width: 600px)" srcset="./assets/stats/about-phone-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/stats/about-dark.svg" />
+    <img width="100%" src="./assets/stats/about-light.svg" alt="SDE-II at APIwiz (Jun 2026 – present), full-stack engineering across the product, React on the frontend. Previously SDE-1 at Jio Platforms (Dec 2023 – Jun 2026) on an enterprise no-code testing &amp; automation platform used by 10,000+ internal users. B.Tech in Computer Science &amp; Engineering, SRIT Jabalpur (2023). Daily stack: TypeScript, React, Angular, Node.js. Into design systems, reusable component libraries and clean frontend architecture." />
+  </picture>
+</p>
 
 ---
 
