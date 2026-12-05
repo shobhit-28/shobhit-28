@@ -58,6 +58,30 @@ const HEADER = {
 };
 
 /* ----------------------------------------------------------------------- */
+/* About card content — edit these to change the About Me card              */
+/* ----------------------------------------------------------------------- */
+
+const ABOUT = {
+  timeline: [
+    { role: 'SDE-II', org: 'APIwiz', period: 'Jun 2026 — Present', desc: 'Building product UI in React', current: true },
+    {
+      role: 'SDE-1',
+      org: 'Jio Platforms',
+      period: 'Dec 2023 — Jun 2026',
+      desc: 'Enterprise no-code testing & automation platform used by 10,000+ internal users',
+    },
+    { role: 'B.Tech, CSE', org: 'SRIT Jabalpur', period: '2023', desc: 'Computer Science & Engineering' },
+  ],
+  stack: [
+    { name: 'TypeScript', color: '#3178c6' },
+    { name: 'React', color: '#61dafb' },
+    { name: 'Angular', color: '#dd0031' },
+    { name: 'Node.js', color: '#5fa04e' },
+  ],
+  into: ['Design systems', 'Reusable component libraries', 'Clean frontend architecture'],
+};
+
+/* ----------------------------------------------------------------------- */
 /* Themes                                                                   */
 /* ----------------------------------------------------------------------- */
 
@@ -419,6 +443,127 @@ function headerCard(t) {
 `;
 }
 
+/** Greedy word-wrap by approximate character count. */
+function wrap(text, maxChars) {
+  const lines = [];
+  let cur = '';
+  for (const word of text.split(' ')) {
+    if (cur && (cur + ' ' + word).length > maxChars) {
+      lines.push(cur);
+      cur = word;
+    } else {
+      cur = cur ? `${cur} ${word}` : word;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+/**
+ * About Me card. `phone` = tall single-column layout with bigger type,
+ * served to narrow screens via <picture media="(max-width: 600px)">.
+ */
+function aboutCard(t, { phone = false } = {}) {
+  const S = phone
+    ? { W: 480, pad: 32, role: 21, desc: 16, period: 14, label: 13, chip: 15, descChars: 40, gap: 30 }
+    : { W: 900, pad: 40, role: 16, desc: 13, period: 12, label: 11, chip: 13, descChars: 56, gap: 26 };
+
+  const css = `
+    text { font-family: ${FONT}; }
+    .label  { font-size: ${S.label}px; font-weight: 700; letter-spacing: 1.6px; fill: ${t.muted}; }
+    .role   { font-size: ${S.role}px; font-weight: 700; fill: ${t.heading}; }
+    .org    { font-size: ${S.role}px; font-weight: 600; fill: ${t.title}; }
+    .period { font-size: ${S.period}px; fill: ${t.muted}; font-family: ${MONO}; }
+    .desc   { font-size: ${S.desc}px; fill: ${t.text}; }
+    .chip   { font-size: ${S.chip}px; font-weight: 600; fill: ${t.text}; }
+    .item   { font-size: ${S.desc + 1}px; fill: ${t.text}; }
+    .fade { opacity: 0; animation: fadeIn .6s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-out infinite; }
+    @keyframes pulse { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+    @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; } .pulse { animation: none; opacity: 0; } }`;
+
+  /* ---- timeline ---- */
+  const lineX = S.pad + 8;
+  const textX = S.pad + 32;
+  const rightEdge = phone ? S.W - S.pad : 470;
+  let y = S.pad + 18;
+  const parts = [`<text x="${S.pad}" y="${y}" class="label">EXPERIENCE</text>`];
+  y += phone ? 44 : 38;
+
+  const dotYs = [];
+  ABOUT.timeline.forEach((it, i) => {
+    const g = [];
+    const dotY = y - S.role * 0.35;
+    dotYs.push(dotY);
+    if (it.current) g.push(`<circle class="pulse" cx="${lineX}" cy="${dotY}" r="6" fill="${t.title}"/>`);
+    g.push(
+      `<circle cx="${lineX}" cy="${dotY}" r="6" fill="${it.current ? t.title : t.bg}" stroke="${it.current ? t.title : t.muted}" stroke-width="2"/>`,
+    );
+    g.push(
+      `<text x="${textX}" y="${y}"><tspan class="role">${esc(it.role)}</tspan><tspan class="org" dx="8">@ ${esc(it.org)}</tspan></text>`,
+    );
+    let yy = y;
+    if (phone) {
+      yy += S.period + 10;
+      g.push(`<text x="${textX}" y="${yy}" class="period">${esc(it.period)}</text>`);
+    } else {
+      g.push(`<text x="${rightEdge}" y="${y}" text-anchor="end" class="period">${esc(it.period)}</text>`);
+    }
+    for (const ln of wrap(it.desc, S.descChars)) {
+      yy += S.desc + 9;
+      g.push(`<text x="${textX}" y="${yy}" class="desc">${esc(ln)}</text>`);
+    }
+    parts.push(`<g class="fade" style="animation-delay:${100 + i * 150}ms">${g.join('')}</g>`);
+    y = yy + S.gap + S.role;
+  });
+  const timelineBottom = y - S.gap - S.role;
+  parts.unshift(
+    `<line x1="${lineX}" y1="${dotYs[0]}" x2="${lineX}" y2="${dotYs[dotYs.length - 1]}" stroke="${t.border}" stroke-width="2"/>`,
+  );
+
+  /* ---- stack + interests ---- */
+  const colX = phone ? S.pad : 540;
+  const colW = phone ? S.W - 2 * S.pad : S.W - S.pad - colX;
+  let ry = phone ? timelineBottom + 52 : S.pad + 18;
+  if (phone) parts.push(`<line x1="${S.pad}" y1="${ry - 30}" x2="${S.W - S.pad}" y2="${ry - 30}" stroke="${t.border}"/>`);
+  else parts.push(`<line x1="505" y1="${S.pad}" x2="505" y2="${timelineBottom}" stroke="${t.border}"/>`);
+
+  parts.push(`<text x="${colX}" y="${ry}" class="label">DAILY STACK</text>`);
+  ry += 16;
+  const chipH = phone ? 38 : 32;
+  const chipW = (colW - 10) / 2;
+  ABOUT.stack.forEach((s, i) => {
+    const cx = colX + (i % 2) * (chipW + 10);
+    const cy = ry + Math.floor(i / 2) * (chipH + 10);
+    parts.push(`<g class="fade" style="animation-delay:${400 + i * 80}ms">
+      <rect x="${cx}" y="${cy}" width="${chipW}" height="${chipH}" rx="8" fill="${t.chipBg}" stroke="${t.chipBorder}"/>
+      <circle cx="${cx + 18}" cy="${cy + chipH / 2}" r="5" fill="${s.color}"/>
+      <text x="${cx + 32}" y="${cy + chipH / 2 + S.chip * 0.35}" class="chip">${esc(s.name)}</text>
+    </g>`);
+  });
+  ry += Math.ceil(ABOUT.stack.length / 2) * (chipH + 10) + (phone ? 34 : 26);
+
+  parts.push(`<text x="${colX}" y="${ry}" class="label">INTO</text>`);
+  ABOUT.into.forEach((txt, i) => {
+    ry += S.desc + (phone ? 16 : 12);
+    parts.push(`<g class="fade" style="animation-delay:${700 + i * 80}ms">
+      <text x="${colX}" y="${ry}" class="item"><tspan fill="${t.title}" font-weight="700">→</tspan><tspan dx="8">${esc(txt)}</tspan></text>
+    </g>`);
+  });
+
+  const H = Math.ceil(Math.max(timelineBottom, ry) + S.pad);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${S.W}" height="${H}" viewBox="0 0 ${S.W} ${H}" role="img" aria-label="About Shobhit Raj: ${esc(
+    ABOUT.timeline.map((i) => `${i.role} at ${i.org} (${i.period})`).join('; '),
+  )}">
+  <style>${css}
+  </style>
+  <rect x="0.5" y="0.5" width="${S.W - 1}" height="${H - 1}" rx="12" fill="${t.bg}" stroke="${t.border}"/>
+  ${parts.join('\n  ')}
+</svg>
+`;
+}
+
 function overviewCard(t, { name, stats, totalContributions }) {
   const rows = [
     ['Total Stars Earned', stats.stars, t.accent],
@@ -597,6 +742,8 @@ async function main() {
   for (const [themeName, t] of Object.entries(THEMES)) {
     const files = {
       [`header-${themeName}.svg`]: headerCard(t),
+      [`about-${themeName}.svg`]: aboutCard(t),
+      [`about-phone-${themeName}.svg`]: aboutCard(t, { phone: true }),
       [`overview-${themeName}.svg`]: overviewCard(t, { name, stats, totalContributions }),
       [`languages-${themeName}.svg`]: languagesCard(t, languages),
       [`activity-${themeName}.svg`]: activityCard(t, contrib.days, today),
