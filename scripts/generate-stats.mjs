@@ -1,6 +1,26 @@
 #!/usr/bin/env node
-
-import { mkdir, writeFile } from 'node:fs/promises';
+/**
+ * Self-hosted GitHub profile cards — dark + light, phone-friendly.
+ *
+ * Writes to OUT_DIR, one file per theme (…-dark.svg / …-light.svg):
+ *   header     – name, rotating role line, animated code editor
+ *   overview   – stars, commits, PRs, issues, contributed-to, followers
+ *   languages  – top languages by code size across owned repos
+ *   activity   – contributions over the last 31 days
+ *
+ * The README picks the right theme with <picture> + prefers-color-scheme.
+ * The header and activity cards re-layout themselves on narrow (phone) widths.
+ *
+ * Env:
+ *   GH_TOKEN       (required) token for the GraphQL API
+ *   GH_USER        GitHub login (default: shobhit-28)
+ *   OUT_DIR        output folder (default: assets/stats)
+ *   EXCLUDE_LANGS  comma-separated languages to hide, e.g. "HTML,CSS"
+ *   TZ             timezone used to decide what "today" is (e.g. Asia/Kolkata)
+ *
+ * No dependencies — needs Node 18+ (built-in fetch).
+ */
+import { mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const USER = process.env.GH_USER || 'shobhit-28';
@@ -13,18 +33,83 @@ const EXCLUDE_LANGS = new Set(
     .filter(Boolean),
 );
 
-const THEME = {
-  bg: '#1a1b27',
-  border: '#2a2e42',
-  title: '#ED2B2A',
-  text: '#a9b1d6',
-  muted: '#565f89',
-  accent: '#70a5fd',
-  accent2: '#bf91f3',
-  accent3: '#38bdae',
-  grid: '#24283b',
+/* ----------------------------------------------------------------------- */
+/* Header content — edit these to change the banner                         */
+/* ----------------------------------------------------------------------- */
+
+const HEADER = {
+  hello: "// hi there, I'm",
+  name: 'Shobhit Raj',
+  roles: ['SDE-II @ APIwiz', 'Frontend Engineer', 'React · Angular · TypeScript', 'Design systems & UI architecture'],
+  chips: [
+    { text: 'Bengaluru, India', dot: 'title' },
+    { text: 'Frontend · Full-stack', dot: 'accent3' },
+  ],
+  fileName: 'shobhit.ts',
+  // Each line is a list of [tokenType, text]; indent is in characters.
+  code: [
+    { indent: 0, tokens: [['kw', 'const'], ['pun', ' '], ['var', 'shobhit'], ['pun', ' = {']] },
+    { indent: 2, tokens: [['prop', 'role'], ['pun', ': '], ['str', '"SDE-II @ APIwiz"'], ['pun', ',']] },
+    { indent: 2, tokens: [['prop', 'stack'], ['pun', ': ['], ['str', '"React"'], ['pun', ', '], ['str', '"Angular"'], ['pun', ',']] },
+    { indent: 12, tokens: [['str', '"TypeScript"'], ['pun', ', '], ['str', '"Node.js"'], ['pun', '],']] },
+    { indent: 2, tokens: [['prop', 'loves'], ['pun', ': '], ['str', '"design systems"'], ['pun', ',']] },
+    { indent: 0, tokens: [['pun', '};']], cursor: true },
+  ],
 };
+
+/* ----------------------------------------------------------------------- */
+/* Themes                                                                   */
+/* ----------------------------------------------------------------------- */
+
+const THEMES = {
+  dark: {
+    bg: '#1a1b27',
+    border: '#2a2e42',
+    title: '#ED2B2A',
+    heading: '#c0caf5',
+    text: '#a9b1d6',
+    muted: '#565f89',
+    accent: '#70a5fd',
+    accent2: '#bf91f3',
+    accent3: '#38bdae',
+    grid: '#24283b',
+    dots: '#2a2e42',
+    chipBg: '#24283b',
+    chipBorder: '#2f3549',
+    glowA: ['#ED2B2A', 0.35],
+    glowB: ['#7aa2f7', 0.25],
+    areaOpacity: 0.45,
+    editor: { bg: '#16161e', bar: '#1f2335', tab: '#16161e', tabText: '#a9b1d6', border: '#2a2e42' },
+    syn: { kw: '#bb9af7', var: '#7dcfff', prop: '#73daca', str: '#9ece6a', pun: '#a9b1d6', ln: '#3b4261' },
+    traffic: ['#f7768e', '#e0af68', '#9ece6a'],
+  },
+  light: {
+    bg: '#ffffff',
+    border: '#d0d7de',
+    title: '#cf222e',
+    heading: '#1f2328',
+    text: '#1f2328',
+    muted: '#656d76',
+    accent: '#0969da',
+    accent2: '#8250df',
+    accent3: '#1a7f37',
+    grid: '#eaeef2',
+    dots: '#d8dee4',
+    chipBg: '#f6f8fa',
+    chipBorder: '#d0d7de',
+    glowA: ['#cf222e', 0.12],
+    glowB: ['#0969da', 0.1],
+    areaOpacity: 0.25,
+    editor: { bg: '#f6f8fa', bar: '#eaeef2', tab: '#f6f8fa', tabText: '#424a53', border: '#d0d7de' },
+    syn: { kw: '#8250df', var: '#0550ae', prop: '#116329', str: '#0a3069', pun: '#24292f', ln: '#8c959f' },
+    traffic: ['#ff5f57', '#febc2e', '#28c840'],
+  },
+};
+
 const FONT = `'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif`;
+const MONO = `'JetBrains Mono', 'Fira Code', Consolas, Menlo, 'Courier New', monospace`;
+/** Below this rendered width the cards switch to their phone layout. */
+const PHONE = '(max-width: 600px)';
 
 if (!TOKEN) {
   console.error('GH_TOKEN is not set.');
@@ -145,47 +230,12 @@ function todayISO() {
   return new Date().toLocaleDateString('en-CA');
 }
 
-function computeStreaks(allDays) {
-  const today = todayISO();
-  const days = allDays.filter((d) => d.date <= today);
-  const total = days.reduce((s, d) => s + d.count, 0);
-  const firstContribution = days.find((d) => d.count > 0)?.date ?? days[0]?.date ?? today;
-
-  // Longest streak
-  let longest = { length: 0, start: null, end: null };
-  let run = { length: 0, start: null };
-  for (const d of days) {
-    if (d.count > 0) {
-      if (run.length === 0) run.start = d.date;
-      run.length++;
-      if (run.length > longest.length) longest = { length: run.length, start: run.start, end: d.date };
-    } else {
-      run = { length: 0, start: null };
-    }
-  }
-
-  // Current streak — today with 0 contributions doesn't break it (the day isn't over).
-  let i = days.length - 1;
-  if (i >= 0 && days[i].date === today && days[i].count === 0) i--;
-  let current = { length: 0, start: null, end: null };
-  if (i >= 0 && days[i].count > 0) {
-    current.end = days[i].date;
-    while (i >= 0 && days[i].count > 0) {
-      current.start = days[i].date;
-      current.length++;
-      i--;
-    }
-  }
-
-  return { total, firstContribution, current, longest, today };
-}
-
 function computeLanguages(repos) {
   const totals = new Map();
   for (const repo of repos) {
     for (const { size, node } of repo.languages.edges) {
       if (EXCLUDE_LANGS.has(node.name.toLowerCase())) continue;
-      const prev = totals.get(node.name) || { name: node.name, color: node.color || THEME.muted, size: 0 };
+      const prev = totals.get(node.name) || { name: node.name, color: node.color || '#8b949e', size: 0 };
       prev.size += size;
       totals.set(node.name, prev);
     }
@@ -204,38 +254,30 @@ const esc = (s) =>
 
 const fmtNum = (n) => n.toLocaleString('en-US');
 
-function fmtDate(iso, withYear = true) {
-  if (!iso) return '';
+function fmtDate(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', {
     timeZone: 'UTC',
     month: 'short',
     day: 'numeric',
-    ...(withYear ? { year: 'numeric' } : {}),
+    year: 'numeric',
   });
 }
 
-function fmtRange(start, end, today) {
-  if (!start) return 'No active streak';
-  const sameYear = start.slice(0, 4) === end.slice(0, 4) && end.slice(0, 4) === today.slice(0, 4);
-  const endLabel = end === today ? 'Today' : fmtDate(end, !sameYear);
-  if (start === end) return end === today ? 'Today' : fmtDate(start, !sameYear);
-  return `${fmtDate(start, !sameYear)} – ${endLabel}`;
-}
-
-function card({ width, height, title, body }) {
+function card({ t, width, height, title, body, extraCss = '' }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title || 'GitHub stats')}">
   <style>
     text { font-family: ${FONT}; }
-    .title { font-size: 18px; font-weight: 600; fill: ${THEME.title}; }
-    .label { font-size: 14px; fill: ${THEME.text}; }
-    .value { font-size: 14px; font-weight: 700; fill: ${THEME.text}; }
-    .muted { font-size: 12px; fill: ${THEME.muted}; }
+    .title { font-size: 18px; font-weight: 600; fill: ${t.title}; }
+    .label { font-size: 14px; fill: ${t.text}; }
+    .value { font-size: 14px; font-weight: 700; fill: ${t.text}; }
+    .muted { font-size: 12px; fill: ${t.muted}; }
     .fade { opacity: 0; animation: fadeIn .6s ease-out forwards; }
     @keyframes fadeIn { to { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; } }
+    ${extraCss}
   </style>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="10" fill="${THEME.bg}" stroke="${THEME.border}"/>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="10" fill="${t.bg}" stroke="${t.border}"/>
   ${title ? `<text x="25" y="35" class="title">${esc(title)}</text>` : ''}
   ${body}
 </svg>
@@ -246,14 +288,145 @@ function card({ width, height, title, body }) {
 /* Cards                                                                    */
 /* ----------------------------------------------------------------------- */
 
-function overviewCard({ name, stats, totalContributions }) {
+function headerCard(t) {
+  const W = 900;
+  const H = 320;
+  const CHAR = 7.8; // mono char width at 13px
+  const LINE = 21;
+
+  const roles = HEADER.roles
+    .map((r, i) => `<text class="mono role" style="animation-delay:${i * 3}s">${esc(r)}</text>`)
+    .join('\n      ');
+  const cycle = HEADER.roles.length * 3;
+
+  let chipX = 0;
+  const chips = HEADER.chips
+    .map((c) => {
+      const w = Math.round(c.text.length * 7.2 + 44);
+      const g = `<g transform="translate(${chipX}, 0)">
+        <rect width="${w}" height="30" rx="15" fill="${t.chipBg}" stroke="${t.chipBorder}"/>
+        <circle cx="18" cy="15" r="4" fill="${t[c.dot]}"/>
+        <text x="30" y="20" class="sans chip-text">${esc(c.text)}</text>
+      </g>`;
+      chipX += w + 10;
+      return g;
+    })
+    .join('\n      ');
+
+  const codeLines = HEADER.code
+    .map((line, i) => {
+      const tokens = line.tokens.map(([type, text]) => `<tspan class="${type}">${esc(text)}</tspan>`).join('');
+      const textLen = line.tokens.reduce((s, [, text]) => s + text.length, 0);
+      const x = 42 + line.indent * CHAR;
+      const cursor = line.cursor
+        ? `<rect class="cursor" x="${(x + textLen * CHAR + 4).toFixed(1)}" y="-12" width="8" height="15" fill="${t.title}"/>`
+        : '';
+      return `<g transform="translate(0, ${i * LINE})"><g class="line" style="animation-delay:${(0.2 + i * 0.3).toFixed(1)}s">
+          <text x="16" class="ln">${i + 1}</text><text x="${x.toFixed(1)}">${tokens}</text>${cursor}
+        </g></g>`;
+    })
+    .join('\n        ');
+
+  const editorW = 392;
+  const editorH = 62 + (HEADER.code.length - 1) * LINE + 30;
+  const editorY = Math.round((H - editorH) / 2);
+  const cursorDelay = (0.2 + HEADER.code.length * 0.3).toFixed(1);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${HEADER.name} — ${HEADER.roles.join(', ')}`)}">
+  <style>
+    .sans { font-family: ${FONT}; }
+    .mono { font-family: ${MONO}; }
+    .hello { font-size: 15px; fill: ${t.muted}; }
+    .name  { font-size: 46px; font-weight: 700; fill: ${t.heading}; }
+    .role  { font-size: 20px; font-weight: 600; fill: ${t.title}; opacity: 0; animation: role ${cycle}s infinite; }
+    @keyframes role {
+      0%   { opacity: 0; transform: translateY(8px); }
+      ${((100 / HEADER.roles.length) * 0.12).toFixed(1)}%   { opacity: 1; transform: translateY(0); }
+      ${(100 / HEADER.roles.length - 3).toFixed(1)}%  { opacity: 1; transform: translateY(0); }
+      ${(100 / HEADER.roles.length).toFixed(1)}%  { opacity: 0; transform: translateY(-8px); }
+      100% { opacity: 0; }
+    }
+    .chip-text { font-size: 13px; fill: ${t.text}; }
+    .code { font-size: 13px; }
+    .ln { fill: ${t.syn.ln}; } .kw { fill: ${t.syn.kw}; } .var { fill: ${t.syn.var}; }
+    .prop { fill: ${t.syn.prop}; } .str { fill: ${t.syn.str}; } .pun { fill: ${t.syn.pun}; }
+    .line { opacity: 0; animation: show .35s ease-out forwards; }
+    @keyframes show { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
+    .cursor { opacity: 0; animation: blink 1s step-end infinite; animation-delay: ${cursorDelay}s; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    .glow { animation: pulse 4s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+
+    /* Phone: hide the editor, enlarge and centre the intro. */
+    @media ${PHONE} {
+      .editor { display: none; }
+      .intro { transform: translate(93px, -81px) scale(1.5); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .role, .line, .cursor, .glow { animation: none; }
+      .line, .cursor { opacity: 1; }
+      .role:first-child { opacity: 1; }
+    }
+  </style>
+
+  <defs>
+    <radialGradient id="g1" cx="0.85" cy="0.1" r="0.6">
+      <stop offset="0%" stop-color="${t.glowA[0]}" stop-opacity="${t.glowA[1]}"/>
+      <stop offset="100%" stop-color="${t.glowA[0]}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="0.05" cy="1" r="0.5">
+      <stop offset="0%" stop-color="${t.glowB[0]}" stop-opacity="${t.glowB[1]}"/>
+      <stop offset="100%" stop-color="${t.glowB[0]}" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="${t.dots}"/>
+    </pattern>
+    <clipPath id="card"><rect width="${W}" height="${H}" rx="14"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="${W}" height="${H}" fill="${t.bg}"/>
+    <rect width="${W}" height="${H}" fill="url(#dots)"/>
+    <rect class="glow" width="${W}" height="${H}" fill="url(#g1)"/>
+    <rect width="${W}" height="${H}" fill="url(#g2)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="14" fill="none" stroke="${t.border}"/>
+
+  <g class="intro">
+    <text x="48" y="88" class="mono hello">${esc(HEADER.hello)}</text>
+    <text x="46" y="140" class="sans name">${esc(HEADER.name)}</text>
+    <g transform="translate(48, 182)">
+      ${roles}
+    </g>
+    <g transform="translate(48, 222)">
+      ${chips}
+    </g>
+  </g>
+
+  <g class="editor" transform="translate(468, ${editorY})">
+    <rect width="${editorW}" height="${editorH}" rx="10" fill="${t.editor.bg}" stroke="${t.editor.border}"/>
+    <path d="M0 10 a10 10 0 0 1 10 -10 h${editorW - 20} a10 10 0 0 1 10 10 v24 h-${editorW} z" fill="${t.editor.bar}"/>
+    <circle cx="18" cy="17" r="5" fill="${t.traffic[0]}"/>
+    <circle cx="36" cy="17" r="5" fill="${t.traffic[1]}"/>
+    <circle cx="54" cy="17" r="5" fill="${t.traffic[2]}"/>
+    <rect x="76" y="6" width="96" height="28" rx="6" fill="${t.editor.tab}"/>
+    <text x="90" y="25" class="mono" style="font-size:12px;fill:${t.editor.tabText}">${esc(HEADER.fileName)}</text>
+    <g class="mono code" transform="translate(0, 62)">
+        ${codeLines}
+    </g>
+  </g>
+</svg>
+`;
+}
+
+function overviewCard(t, { name, stats, totalContributions }) {
   const rows = [
-    ['Total Stars Earned', stats.stars, THEME.accent],
-    ['Commits (all time)', stats.commits, THEME.accent2],
-    ['Pull Requests', stats.prs, THEME.accent3],
-    ['Issues', stats.issues, THEME.accent],
-    ['Contributed to', stats.contributedTo, THEME.accent2],
-    ['Followers', stats.followers, THEME.accent3],
+    ['Total Stars Earned', stats.stars, t.accent],
+    ['Commits (all time)', stats.commits, t.accent2],
+    ['Pull Requests', stats.prs, t.accent3],
+    ['Issues', stats.issues, t.accent],
+    ['Contributed to', stats.contributedTo, t.accent2],
+    ['Followers', stats.followers, t.accent3],
   ];
   const rowsSvg = rows
     .map(
@@ -269,20 +442,20 @@ function overviewCard({ name, stats, totalContributions }) {
   const r = 54;
   const c = 2 * Math.PI * r;
   const ring = `
-    <g transform="translate(400, 105)">
-      <circle r="${r}" fill="none" stroke="${THEME.grid}" stroke-width="8"/>
-      <circle r="${r}" fill="none" stroke="${THEME.title}" stroke-width="8" stroke-linecap="round"
+    <g transform="translate(400, 112)">
+      <circle r="${r}" fill="none" stroke="${t.grid}" stroke-width="8"/>
+      <circle r="${r}" fill="none" stroke="${t.title}" stroke-width="8" stroke-linecap="round"
         stroke-dasharray="${c}" stroke-dashoffset="${c}" transform="rotate(-90)">
         <animate attributeName="stroke-dashoffset" from="${c}" to="0" dur="1s" fill="freeze"/>
       </circle>
-      <text y="4" text-anchor="middle" style="font-size:22px;font-weight:700;fill:${THEME.text}">${fmtNum(totalContributions)}</text>
+      <text y="4" text-anchor="middle" style="font-size:22px;font-weight:700;fill:${t.text}">${fmtNum(totalContributions)}</text>
       <text y="22" text-anchor="middle" class="muted" style="font-size:11px">contributions</text>
     </g>`;
 
-  return card({ width: 495, height: 210, title: `${name}'s GitHub Stats`, body: rowsSvg + ring });
+  return card({ t, width: 495, height: 210, title: `${name}'s GitHub Stats`, body: rowsSvg + ring });
 }
 
-function languagesCard(langs) {
+function languagesCard(t, langs) {
   const width = 350;
   const barX = 25;
   const barW = width - 50;
@@ -314,45 +487,10 @@ function languagesCard(langs) {
        <g clip-path="url(#bar)">${segments}</g>${legend}`
     : `<text x="25" y="80" class="muted">No language data yet</text>`;
 
-  return card({ width, height: 210, title: 'Most Used Languages', body });
+  return card({ t, width, height: 210, title: 'Most Used Languages', body });
 }
 
-function streakCard(s) {
-  const width = 560;
-  const height = 210;
-  const col = width / 3;
-  const r = 38;
-
-  const stat = (cx, value, label, sub, delay) => `
-    <g class="fade" style="animation-delay:${delay}ms">
-      <text x="${cx}" y="98" text-anchor="middle" style="font-size:28px;font-weight:700;fill:${THEME.accent}">${fmtNum(value)}</text>
-      <text x="${cx}" y="132" text-anchor="middle" class="label">${esc(label)}</text>
-      <text x="${cx}" y="156" text-anchor="middle" class="muted">${esc(sub)}</text>
-    </g>`;
-
-  const center = col * 1.5;
-  const currentSvg = `
-    <g class="fade" style="animation-delay:300ms">
-      <circle cx="${center}" cy="88" r="${r}" fill="none" stroke="${THEME.title}" stroke-width="5"/>
-      <text x="${center}" y="98" text-anchor="middle" style="font-size:28px;font-weight:700;fill:${THEME.text}">${fmtNum(s.current.length)}</text>
-      <text x="${center}" y="152" text-anchor="middle" style="font-size:14px;font-weight:700;fill:${THEME.title}">Current Streak</text>
-      <text x="${center}" y="174" text-anchor="middle" class="muted">${esc(fmtRange(s.current.start, s.current.end, s.today))}</text>
-    </g>`;
-
-  const dividers = `
-    <line x1="${col}" y1="40" x2="${col}" y2="${height - 40}" stroke="${THEME.border}"/>
-    <line x1="${col * 2}" y1="40" x2="${col * 2}" y2="${height - 40}" stroke="${THEME.border}"/>`;
-
-  const body =
-    dividers +
-    stat(col / 2, s.total, 'Total Contributions', `${fmtDate(s.firstContribution)} – Present`, 150) +
-    currentSvg +
-    stat(col * 2.5, s.longest.length, 'Longest Streak', s.longest.start ? fmtRange(s.longest.start, s.longest.end, '') : 'No streak yet', 450);
-
-  return card({ width, height, title: '', body });
-}
-
-function activityCard(allDays, today) {
+function activityCard(t, allDays, today) {
   const days = allDays.filter((d) => d.date <= today).slice(-31);
   const width = 850;
   const height = 300;
@@ -375,43 +513,57 @@ function activityCard(allDays, today) {
     .map((k) => {
       const v = k * step;
       const y = yAt(v);
-      return `<line x1="${pad.left}" y1="${y}" x2="${pad.left + w}" y2="${y}" stroke="${THEME.grid}"/>
-      <text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" class="muted">${v}</text>`;
+      return `<line x1="${pad.left}" y1="${y}" x2="${pad.left + w}" y2="${y}" stroke="${t.grid}"/>
+      <text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" class="muted axis">${v}</text>`;
     })
     .join('');
 
+  // Every 3rd day on desktop; on phones only every 6th day is kept (see CSS).
   const xLabels = days
-    .map((d, i) =>
-      i % 3 === 0 || i === days.length - 1
-        ? `<text x="${xAt(i)}" y="${pad.top + h + 22}" text-anchor="middle" class="muted">${Number(d.date.slice(8))}</text>`
-        : '',
-    )
+    .map((d, i) => {
+      if (!(i % 3 === 0 || i === days.length - 1)) return '';
+      const cls = i % 6 === 0 || i === days.length - 1 ? 'muted axis' : 'muted axis minor';
+      return `<text x="${xAt(i)}" y="${pad.top + h + 22}" text-anchor="middle" class="${cls}">${Number(d.date.slice(8))}</text>`;
+    })
     .join('');
 
   const dots = pts
-    .map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${THEME.text}"><title>${fmtDate(days[i].date)}: ${days[i].count}</title></circle>`)
+    .map(
+      ([x, y], i) =>
+        `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${t.text}"><title>${fmtDate(days[i].date)}: ${days[i].count}</title></circle>`,
+    )
     .join('');
 
-  const monthRange = days.length ? `${fmtDate(days[0].date)} – ${fmtDate(days[days.length - 1].date)}` : '';
+  const range = days.length ? `${fmtDate(days[0].date)} – ${fmtDate(days[days.length - 1].date)}` : '';
 
   const body = `
   <defs>
     <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${THEME.title}" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="${THEME.title}" stop-opacity="0"/>
+      <stop offset="0%" stop-color="${t.title}" stop-opacity="${t.areaOpacity}"/>
+      <stop offset="100%" stop-color="${t.title}" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <text x="${width - 25}" y="35" text-anchor="end" class="muted">${esc(monthRange)}</text>
+  <text x="${width - 25}" y="35" text-anchor="end" class="muted range">${esc(range)}</text>
   ${grid}
   <g class="fade" style="animation-delay:200ms">
     <path d="${area}" fill="url(#area)"/>
-    <path d="${line}" fill="none" stroke="${THEME.title}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path class="stroke" d="${line}" fill="none" stroke="${t.title}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     ${dots}
   </g>
   ${xLabels}
-  <text x="${pad.left + w / 2}" y="${height - 8}" text-anchor="middle" class="muted">Day of month</text>`;
+  <text x="${pad.left + w / 2}" y="${height - 8}" text-anchor="middle" class="muted axis-title">Day of month</text>`;
 
-  return card({ width, height, title: 'Contributions — last 31 days', body });
+  // On a phone the 850px card shrinks to ~40%, so text and strokes are scaled up to stay readable.
+  const extraCss = `
+    @media ${PHONE} {
+      .title { display: none; }
+      .axis { font-size: 24px; }
+      .minor, .range, .axis-title { display: none; }
+      .stroke { stroke-width: 5px; }
+      .dot { r: 6px; }
+    }`;
+
+  return card({ t, width, height, title: 'Contributions — last 31 days', body, extraCss });
 }
 
 /* ----------------------------------------------------------------------- */
@@ -419,11 +571,12 @@ function activityCard(allDays, today) {
 /* ----------------------------------------------------------------------- */
 
 async function main() {
-  console.log(`Generating stats for ${USER}…`);
+  console.log(`Generating cards for ${USER}…`);
   const profile = await fetchProfile();
   const [repos, contrib] = await Promise.all([fetchRepos(), fetchContributions(profile.createdAt)]);
 
-  const streaks = computeStreaks(contrib.days);
+  const today = todayISO();
+  const totalContributions = contrib.days.filter((d) => d.date <= today).reduce((s, d) => s + d.count, 0);
   const languages = computeLanguages(repos);
   const stats = {
     stars: repos.reduce((s, r) => s + r.stargazerCount, 0),
@@ -436,17 +589,24 @@ async function main() {
   const name = (profile.name || profile.login).split(' ')[0];
 
   await mkdir(OUT_DIR, { recursive: true });
-  const files = {
-    'overview.svg': overviewCard({ name, stats, totalContributions: streaks.total }),
-    'languages.svg': languagesCard(languages),
-    'streak.svg': streakCard(streaks),
-    'activity.svg': activityCard(contrib.days, streaks.today),
-  };
-  for (const [file, svg] of Object.entries(files)) {
-    await writeFile(path.join(OUT_DIR, file), svg);
-    console.log(`  wrote ${path.join(OUT_DIR, file)}`);
+  // Clear old cards so renamed/removed ones don't linger.
+  for (const f of await readdir(OUT_DIR)) {
+    if (f.endsWith('.svg')) await unlink(path.join(OUT_DIR, f));
   }
-  console.log('Summary:', JSON.stringify({ ...stats, streaks: { total: streaks.total, current: streaks.current.length, longest: streaks.longest.length }, languages: languages.map((l) => l.name) }));
+
+  for (const [themeName, t] of Object.entries(THEMES)) {
+    const files = {
+      [`header-${themeName}.svg`]: headerCard(t),
+      [`overview-${themeName}.svg`]: overviewCard(t, { name, stats, totalContributions }),
+      [`languages-${themeName}.svg`]: languagesCard(t, languages),
+      [`activity-${themeName}.svg`]: activityCard(t, contrib.days, today),
+    };
+    for (const [file, svg] of Object.entries(files)) {
+      await writeFile(path.join(OUT_DIR, file), svg);
+      console.log(`  wrote ${path.join(OUT_DIR, file)}`);
+    }
+  }
+  console.log('Summary:', JSON.stringify({ ...stats, totalContributions, languages: languages.map((l) => l.name) }));
 }
 
 main().catch((err) => {
